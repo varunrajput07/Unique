@@ -37,6 +37,8 @@ Partial Class frmOfficeExpense
         Me.cmbStaffPaidStatus = New System.Windows.Forms.ComboBox()
         Me.lblStaffPaidBy = New System.Windows.Forms.Label()
         Me.cmbStaffPaidBy = New System.Windows.Forms.ComboBox()
+        Me.lblStaffPaymentMode = New System.Windows.Forms.Label()
+        Me.cmbStaffPaymentMode = New System.Windows.Forms.ComboBox()
         Me.lblStaffRemarks = New System.Windows.Forms.Label()
         Me.txtStaffRemarks = New System.Windows.Forms.TextBox()
         Me.btnStaffSave = New System.Windows.Forms.Button()
@@ -54,6 +56,8 @@ Partial Class frmOfficeExpense
         Me.txtOfficeAmount = New System.Windows.Forms.TextBox()
         Me.lblOfficePaidBy = New System.Windows.Forms.Label()
         Me.cmbOfficePaidBy = New System.Windows.Forms.ComboBox()
+        Me.lblOfficePaymentMode = New System.Windows.Forms.Label()
+        Me.cmbOfficePaymentMode = New System.Windows.Forms.ComboBox()
         Me.lblOfficeRemarks = New System.Windows.Forms.Label()
         Me.txtOfficeRemarks = New System.Windows.Forms.TextBox()
         Me.btnOfficeSave = New System.Windows.Forms.Button()
@@ -94,6 +98,8 @@ Partial Class frmOfficeExpense
         Me.tabStaff.Controls.Add(Me.cmbStaffPaidStatus)
         Me.tabStaff.Controls.Add(Me.lblStaffPaidBy)
         Me.tabStaff.Controls.Add(Me.cmbStaffPaidBy)
+        Me.tabStaff.Controls.Add(Me.lblStaffPaymentMode)
+        Me.tabStaff.Controls.Add(Me.cmbStaffPaymentMode)
         Me.tabStaff.Controls.Add(Me.lblStaffRemarks)
         Me.tabStaff.Controls.Add(Me.txtStaffRemarks)
         Me.tabStaff.Controls.Add(Me.btnStaffSave)
@@ -201,20 +207,37 @@ Partial Class frmOfficeExpense
         Me.cmbStaffPaidBy.Size = New System.Drawing.Size(175, 23)
         Me.cmbStaffPaidBy.TabIndex = 6
 
+        '----- NEW: Staff Payment Mode -----
+        Me.lblStaffPaymentMode.AutoSize = True
+        Me.lblStaffPaymentMode.Font = New System.Drawing.Font("Segoe UI", 9.0!)
+        Me.lblStaffPaymentMode.Location = New System.Drawing.Point(25, 120)
+        Me.lblStaffPaymentMode.Name = "lblStaffPaymentMode"
+        Me.lblStaffPaymentMode.Size = New System.Drawing.Size(95, 15)
+        Me.lblStaffPaymentMode.Text = "Payment Mode :"
+
+        Me.cmbStaffPaymentMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cmbStaffPaymentMode.Font = New System.Drawing.Font("Segoe UI", 9.0!)
+        Me.cmbStaffPaymentMode.FormattingEnabled = True
+        Me.cmbStaffPaymentMode.Items.AddRange(New Object() {"Cash", "Bank", "Online"})
+        Me.cmbStaffPaymentMode.Location = New System.Drawing.Point(130, 117)
+        Me.cmbStaffPaymentMode.Name = "cmbStaffPaymentMode"
+        Me.cmbStaffPaymentMode.Size = New System.Drawing.Size(150, 23)
+        Me.cmbStaffPaymentMode.TabIndex = 7
+
         Me.lblStaffRemarks.AutoSize = True
         Me.lblStaffRemarks.Font = New System.Drawing.Font("Segoe UI", 9.0!)
-        Me.lblStaffRemarks.Location = New System.Drawing.Point(25, 120)
+        Me.lblStaffRemarks.Location = New System.Drawing.Point(300, 120)
         Me.lblStaffRemarks.Name = "lblStaffRemarks"
         Me.lblStaffRemarks.Size = New System.Drawing.Size(65, 15)
         Me.lblStaffRemarks.Text = "Remarks :"
 
         Me.txtStaffRemarks.Font = New System.Drawing.Font("Segoe UI", 9.0!)
-        Me.txtStaffRemarks.Location = New System.Drawing.Point(120, 117)
+        Me.txtStaffRemarks.Location = New System.Drawing.Point(375, 117)
         Me.txtStaffRemarks.Multiline = True
         Me.txtStaffRemarks.Name = "txtStaffRemarks"
         Me.txtStaffRemarks.ScrollBars = System.Windows.Forms.ScrollBars.Vertical
-        Me.txtStaffRemarks.Size = New System.Drawing.Size(685, 55)
-        Me.txtStaffRemarks.TabIndex = 7
+        Me.txtStaffRemarks.Size = New System.Drawing.Size(430, 55)
+        Me.txtStaffRemarks.TabIndex = 8
 
         '----- Staff Buttons -----
         Me.btnStaffSave.BackColor = System.Drawing.Color.FromArgb(0, 150, 0)
@@ -224,7 +247,7 @@ Partial Class frmOfficeExpense
         Me.btnStaffSave.Location = New System.Drawing.Point(830, 25)
         Me.btnStaffSave.Name = "btnStaffSave"
         Me.btnStaffSave.Size = New System.Drawing.Size(90, 32)
-        Me.btnStaffSave.TabIndex = 8
+        Me.btnStaffSave.TabIndex = 9
         Me.btnStaffSave.Text = "Save"
         Me.btnStaffSave.UseVisualStyleBackColor = False
 
@@ -235,7 +258,7 @@ Partial Class frmOfficeExpense
         Me.btnStaffUpdate.Location = New System.Drawing.Point(830, 65)
         Me.btnStaffUpdate.Name = "btnStaffUpdate"
         Me.btnStaffUpdate.Size = New System.Drawing.Size(90, 32)
-        Me.btnStaffUpdate.TabIndex = 9
+        Me.btnStaffUpdate.TabIndex = 10
         Me.btnStaffUpdate.Text = "Update"
         Me.btnStaffUpdate.UseVisualStyleBackColor = False
 
@@ -246,7 +269,7 @@ Partial Class frmOfficeExpense
         Me.btnStaffDelete.Location = New System.Drawing.Point(830, 105)
         Me.btnStaffDelete.Name = "btnStaffDelete"
         Me.btnStaffDelete.Size = New System.Drawing.Size(90, 32)
-        Me.btnStaffDelete.TabIndex = 10
+        Me.btnStaffDelete.TabIndex = 11
         Me.btnStaffDelete.Text = "Delete"
         Me.btnStaffDelete.UseVisualStyleBackColor = False
 
@@ -257,7 +280,7 @@ Partial Class frmOfficeExpense
         Me.btnStaffClear.Location = New System.Drawing.Point(830, 145)
         Me.btnStaffClear.Name = "btnStaffClear"
         Me.btnStaffClear.Size = New System.Drawing.Size(90, 32)
-        Me.btnStaffClear.TabIndex = 11
+        Me.btnStaffClear.TabIndex = 12
         Me.btnStaffClear.Text = "Clear"
         Me.btnStaffClear.UseVisualStyleBackColor = False
 
@@ -274,7 +297,7 @@ Partial Class frmOfficeExpense
         Me.dgvStaffExpense.RowHeadersVisible = False
         Me.dgvStaffExpense.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
         Me.dgvStaffExpense.Size = New System.Drawing.Size(940, 450)
-        Me.dgvStaffExpense.TabIndex = 12
+        Me.dgvStaffExpense.TabIndex = 13
 
         '==================== TAB 2 : OFFICE EXPENSE ====================
         Me.tabOffice.BackColor = System.Drawing.Color.WhiteSmoke
@@ -286,6 +309,8 @@ Partial Class frmOfficeExpense
         Me.tabOffice.Controls.Add(Me.txtOfficeAmount)
         Me.tabOffice.Controls.Add(Me.lblOfficePaidBy)
         Me.tabOffice.Controls.Add(Me.cmbOfficePaidBy)
+        Me.tabOffice.Controls.Add(Me.lblOfficePaymentMode)
+        Me.tabOffice.Controls.Add(Me.cmbOfficePaymentMode)
         Me.tabOffice.Controls.Add(Me.lblOfficeRemarks)
         Me.tabOffice.Controls.Add(Me.txtOfficeRemarks)
         Me.tabOffice.Controls.Add(Me.btnOfficeSave)
@@ -360,20 +385,37 @@ Partial Class frmOfficeExpense
         Me.cmbOfficePaidBy.Size = New System.Drawing.Size(220, 23)
         Me.cmbOfficePaidBy.TabIndex = 4
 
+        '----- NEW: Office Payment Mode -----
+        Me.lblOfficePaymentMode.AutoSize = True
+        Me.lblOfficePaymentMode.Font = New System.Drawing.Font("Segoe UI", 9.0!)
+        Me.lblOfficePaymentMode.Location = New System.Drawing.Point(370, 75)
+        Me.lblOfficePaymentMode.Name = "lblOfficePaymentMode"
+        Me.lblOfficePaymentMode.Size = New System.Drawing.Size(95, 15)
+        Me.lblOfficePaymentMode.Text = "Payment Mode :"
+
+        Me.cmbOfficePaymentMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cmbOfficePaymentMode.Font = New System.Drawing.Font("Segoe UI", 9.0!)
+        Me.cmbOfficePaymentMode.FormattingEnabled = True
+        Me.cmbOfficePaymentMode.Items.AddRange(New Object() {"Cash", "Bank", "Online"})
+        Me.cmbOfficePaymentMode.Location = New System.Drawing.Point(475, 72)
+        Me.cmbOfficePaymentMode.Name = "cmbOfficePaymentMode"
+        Me.cmbOfficePaymentMode.Size = New System.Drawing.Size(150, 23)
+        Me.cmbOfficePaymentMode.TabIndex = 5
+
         Me.lblOfficeRemarks.AutoSize = True
         Me.lblOfficeRemarks.Font = New System.Drawing.Font("Segoe UI", 9.0!)
-        Me.lblOfficeRemarks.Location = New System.Drawing.Point(370, 75)
+        Me.lblOfficeRemarks.Location = New System.Drawing.Point(25, 120)
         Me.lblOfficeRemarks.Name = "lblOfficeRemarks"
         Me.lblOfficeRemarks.Size = New System.Drawing.Size(65, 15)
         Me.lblOfficeRemarks.Text = "Remarks :"
 
         Me.txtOfficeRemarks.Font = New System.Drawing.Font("Segoe UI", 9.0!)
-        Me.txtOfficeRemarks.Location = New System.Drawing.Point(450, 72)
+        Me.txtOfficeRemarks.Location = New System.Drawing.Point(120, 117)
         Me.txtOfficeRemarks.Multiline = True
         Me.txtOfficeRemarks.Name = "txtOfficeRemarks"
         Me.txtOfficeRemarks.ScrollBars = System.Windows.Forms.ScrollBars.Vertical
-        Me.txtOfficeRemarks.Size = New System.Drawing.Size(355, 55)
-        Me.txtOfficeRemarks.TabIndex = 5
+        Me.txtOfficeRemarks.Size = New System.Drawing.Size(685, 55)
+        Me.txtOfficeRemarks.TabIndex = 6
 
         '----- Office Buttons -----
         Me.btnOfficeSave.BackColor = System.Drawing.Color.FromArgb(0, 150, 0)
@@ -383,7 +425,7 @@ Partial Class frmOfficeExpense
         Me.btnOfficeSave.Location = New System.Drawing.Point(830, 25)
         Me.btnOfficeSave.Name = "btnOfficeSave"
         Me.btnOfficeSave.Size = New System.Drawing.Size(90, 32)
-        Me.btnOfficeSave.TabIndex = 6
+        Me.btnOfficeSave.TabIndex = 7
         Me.btnOfficeSave.Text = "Save"
         Me.btnOfficeSave.UseVisualStyleBackColor = False
 
@@ -394,7 +436,7 @@ Partial Class frmOfficeExpense
         Me.btnOfficeUpdate.Location = New System.Drawing.Point(830, 65)
         Me.btnOfficeUpdate.Name = "btnOfficeUpdate"
         Me.btnOfficeUpdate.Size = New System.Drawing.Size(90, 32)
-        Me.btnOfficeUpdate.TabIndex = 7
+        Me.btnOfficeUpdate.TabIndex = 8
         Me.btnOfficeUpdate.Text = "Update"
         Me.btnOfficeUpdate.UseVisualStyleBackColor = False
 
@@ -405,7 +447,7 @@ Partial Class frmOfficeExpense
         Me.btnOfficeDelete.Location = New System.Drawing.Point(830, 105)
         Me.btnOfficeDelete.Name = "btnOfficeDelete"
         Me.btnOfficeDelete.Size = New System.Drawing.Size(90, 32)
-        Me.btnOfficeDelete.TabIndex = 8
+        Me.btnOfficeDelete.TabIndex = 9
         Me.btnOfficeDelete.Text = "Delete"
         Me.btnOfficeDelete.UseVisualStyleBackColor = False
 
@@ -416,7 +458,7 @@ Partial Class frmOfficeExpense
         Me.btnOfficeClear.Location = New System.Drawing.Point(830, 145)
         Me.btnOfficeClear.Name = "btnOfficeClear"
         Me.btnOfficeClear.Size = New System.Drawing.Size(90, 32)
-        Me.btnOfficeClear.TabIndex = 9
+        Me.btnOfficeClear.TabIndex = 10
         Me.btnOfficeClear.Text = "Clear"
         Me.btnOfficeClear.UseVisualStyleBackColor = False
 
@@ -433,7 +475,7 @@ Partial Class frmOfficeExpense
         Me.dgvOfficeExpense.RowHeadersVisible = False
         Me.dgvOfficeExpense.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
         Me.dgvOfficeExpense.Size = New System.Drawing.Size(940, 450)
-        Me.dgvOfficeExpense.TabIndex = 10
+        Me.dgvOfficeExpense.TabIndex = 11
 
         '==================== FORM SETTINGS ====================
         Me.AutoScaleDimensions = New System.Drawing.SizeF(7.0!, 15.0!)
@@ -474,6 +516,8 @@ Partial Class frmOfficeExpense
     Friend WithEvents cmbStaffPaidStatus As ComboBox
     Friend WithEvents lblStaffPaidBy As Label
     Friend WithEvents cmbStaffPaidBy As ComboBox
+    Friend WithEvents lblStaffPaymentMode As Label
+    Friend WithEvents cmbStaffPaymentMode As ComboBox
     Friend WithEvents lblStaffRemarks As Label
     Friend WithEvents txtStaffRemarks As TextBox
     Friend WithEvents btnStaffSave As Button
@@ -491,6 +535,8 @@ Partial Class frmOfficeExpense
     Friend WithEvents txtOfficeAmount As TextBox
     Friend WithEvents lblOfficePaidBy As Label
     Friend WithEvents cmbOfficePaidBy As ComboBox
+    Friend WithEvents lblOfficePaymentMode As Label
+    Friend WithEvents cmbOfficePaymentMode As ComboBox
     Friend WithEvents lblOfficeRemarks As Label
     Friend WithEvents txtOfficeRemarks As TextBox
     Friend WithEvents btnOfficeSave As Button
