@@ -27,6 +27,9 @@ Partial Class frmLeadMIS
         PanelHeader = New Panel()
         lblTitle = New Label()
         lblSubTitle = New Label()
+        txtSearch = New TextBox()
+        btnSearch = New Button()
+        btnClearSearch = New Button()
 
         PanelForm = New Panel()
         dtpLeadDate = New DateTimePicker()
@@ -128,8 +131,52 @@ Partial Class frmLeadMIS
         lblSubTitle.Name = "lblSubTitle"
         lblSubTitle.Text = "Lead Management Information System"
 
+        '----------------------------------------------------------
+        ' SEARCH CONTROLS (right side of header)
+        '----------------------------------------------------------
+        txtSearch.BorderStyle = BorderStyle.FixedSingle
+        txtSearch.Font = New Font("Segoe UI", 10.0!)
+        txtSearch.Location = New Point(980, 20)
+        txtSearch.Name = "txtSearch"
+        txtSearch.Size = New Size(280, 30)
+        txtSearch.TabIndex = 50
+        txtSearch.PlaceholderText = "Search by Name / Mobile / Property / Ref..."
+
+        btnSearch.BackColor = Color.FromArgb(37, 99, 235)
+        btnSearch.Cursor = Cursors.Hand
+        btnSearch.FlatAppearance.BorderSize = 0
+        btnSearch.FlatAppearance.MouseDownBackColor = Color.FromArgb(29, 78, 216)
+        btnSearch.FlatAppearance.MouseOverBackColor = Color.FromArgb(59, 130, 246)
+        btnSearch.FlatStyle = FlatStyle.Flat
+        btnSearch.Font = New Font("Segoe UI", 9.5!, FontStyle.Bold)
+        btnSearch.ForeColor = Color.White
+        btnSearch.Location = New Point(1270, 18)
+        btnSearch.Name = "btnSearch"
+        btnSearch.Size = New Size(90, 34)
+        btnSearch.TabIndex = 51
+        btnSearch.Text = "SEARCH"
+        btnSearch.UseVisualStyleBackColor = False
+
+        btnClearSearch.BackColor = Color.FromArgb(71, 85, 105)
+        btnClearSearch.Cursor = Cursors.Hand
+        btnClearSearch.FlatAppearance.BorderSize = 0
+        btnClearSearch.FlatAppearance.MouseDownBackColor = Color.FromArgb(51, 65, 85)
+        btnClearSearch.FlatAppearance.MouseOverBackColor = Color.FromArgb(100, 116, 139)
+        btnClearSearch.FlatStyle = FlatStyle.Flat
+        btnClearSearch.Font = New Font("Segoe UI", 9.5!, FontStyle.Bold)
+        btnClearSearch.ForeColor = Color.White
+        btnClearSearch.Location = New Point(1370, 18)
+        btnClearSearch.Name = "btnClearSearch"
+        btnClearSearch.Size = New Size(90, 34)
+        btnClearSearch.TabIndex = 52
+        btnClearSearch.Text = "CLEAR"
+        btnClearSearch.UseVisualStyleBackColor = False
+
         PanelHeader.Controls.Add(lblTitle)
         PanelHeader.Controls.Add(lblSubTitle)
+        PanelHeader.Controls.Add(txtSearch)
+        PanelHeader.Controls.Add(btnSearch)
+        PanelHeader.Controls.Add(btnClearSearch)
 
         '==========================================================
         ' FORM PANEL
@@ -488,6 +535,10 @@ Partial Class frmLeadMIS
 
     Friend WithEvents lblTitle As Label
     Friend WithEvents lblSubTitle As Label
+
+    Friend WithEvents txtSearch As TextBox
+    Friend WithEvents btnSearch As Button
+    Friend WithEvents btnClearSearch As Button
 
     Friend WithEvents dtpLeadDate As DateTimePicker
 

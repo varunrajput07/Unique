@@ -69,7 +69,7 @@
                    "        FROM ExpOfferTypeValue WITH (NOLOCK) " &
                    "        WHERE ExpOfrLeadID = ld.LeadMisID), 0) AS GrossTotal " &
                    "FROM LeadMIS ld WITH (NOLOCK) " &
-                   "LEFT JOIN LoginMIS lgn WITH (NOLOCK) ON ld.LeadMisID = lgn.LeadID AND lgn.IsActive = 'Y' " &
+                   "JOIN LoginMIS lgn WITH (NOLOCK) ON ld.LeadMisID = lgn.LeadID AND ISNULL(lgn.IsActive,'Y') = 'Y' " &
                    "WHERE 1=1"
 
             If custName <> "" Then
@@ -104,16 +104,16 @@
         Try
             Dim row As DataGridViewRow = dgv.Rows(e.RowIndex)
 
+            ' Reset first
+            selectedLoginMisID = 0
+            selectedLeadMisID = 0
+
             If row.Cells("LoginMisID").Value IsNot Nothing AndAlso Not IsDBNull(row.Cells("LoginMisID").Value) Then
                 selectedLoginMisID = Convert.ToInt32(row.Cells("LoginMisID").Value)
-            Else
-                selectedLoginMisID = 0
             End If
 
             If row.Cells("LeadMisID").Value IsNot Nothing AndAlso Not IsDBNull(row.Cells("LeadMisID").Value) Then
                 selectedLeadMisID = Convert.ToInt32(row.Cells("LeadMisID").Value)
-            Else
-                selectedLeadMisID = 0
             End If
 
             If row.Cells("LoginDate").Value IsNot Nothing AndAlso IsDate(row.Cells("LoginDate").Value) Then
@@ -205,7 +205,9 @@
 
             ssql = "SELECT ISNULL(SUM(CAST(LoanAmount AS DECIMAL(18,2))), 0) AS TotalApproved " &
                    "FROM LoginMIS WITH (NOLOCK) " &
-                   "WHERE LeadID = " & leadId & " AND UPPER(LTRIM(RTRIM(Stage))) = 'HO-PART'"
+                   "WHERE LeadID = " & leadId &
+                   " AND UPPER(LTRIM(RTRIM(Stage))) = 'HO-PART' " &
+                   " AND ISNULL(IsActive,'Y') = 'Y'"
 
             Dim dtTot As DataTable = GetData(ssql)
             Dim totalApproved As Decimal = 0
@@ -235,11 +237,18 @@
         Try
             If Not Required() Then Return
 
+            ' If user has selected an existing Login record → force them to use Update
+            If selectedLoginMisID > 0 Then
+                MessageBox.Show("This record already exists in Login MIS." & vbCrLf &
+                            "Please use UPDATE button.", "Already Exists", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+
             If selectedLeadMisID = 0 Then
                 ssql = "SELECT LeadMisID FROM LeadMIS " &
-                       "WHERE CustName='" & txtCustName.Text.Trim().Replace("'", "''") & "' " &
-                       "AND PropertyNo='" & txtPropertyNo.Text.Trim().Replace("'", "''") & "' " &
-                       "AND PropertyAddress='" & txtPropertyAdd.Text.Trim().Replace("'", "''") & "'"
+                   "WHERE CustName='" & txtCustName.Text.Trim().Replace("'", "''") & "' " &
+                   "AND PropertyNo='" & txtPropertyNo.Text.Trim().Replace("'", "''") & "' " &
+                   "AND PropertyAddress='" & txtPropertyAdd.Text.Trim().Replace("'", "''") & "'"
                 dt = GetData(ssql)
 
                 If dt.Rows.Count = 0 Then
@@ -252,54 +261,55 @@
             Dim isHOPart As Boolean = (txtStage.Text.Trim().ToUpper() = "HO-PART")
 
             If Not isHOPart Then
-                ssql = "SELECT LoginMisID FROM LoginMIS WHERE LeadID=" & selectedLeadMisID
+                ssql = "SELECT LoginMisID FROM LoginMIS WHERE LeadID=" & selectedLeadMisID & " AND ISNULL(IsActive,'Y') = 'Y'"
                 dt = GetData(ssql)
                 If dt.Rows.Count > 0 Then
                     MessageBox.Show("Login record already exists. Please use UPDATE." & vbCrLf &
-                                    "For partial approval select Stage = HO-PART.", "Already Exists",
-                                    MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                                "For partial approval select Stage = HO-PART.", "Already Exists",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning)
                     Return
                 End If
             End If
 
             ssql = "INSERT INTO LoginMIS (" &
-                   "LeadID, LoginDate, ApplicationNo, LoanNo, CustName, MobileNo, Stage, BANK, " &
-                   "LLPSNo, OriginalLoanAmount, LoanAmount, ExpOffer, CPA, BranchSoleID, Code, " &
-                   "PropertyNo, PropertyAddress, OtherPropertyAddress, " &
-                   "DastavageDate, RMDate, HODate, EntBy, EntDt) VALUES (" &
-                   selectedLeadMisID & "," &
-                   "'" & Format(dtpLeadDate.Value, "yyyy-MM-dd") & "'," &
-                   "'" & txtAppNo.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & txtLoanNo.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & txtCustName.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & txtMobileNo.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & txtStage.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & txtBank.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & txtLLPs.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & txtLoanAmnt.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & txtApprovedAmount.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & txtExpOfferToCm.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & CboCPA.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & txtBranchSole.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & CboCode.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & txtPropertyNo.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & txtPropertyAdd.Text.Trim().Replace("'", "''") & "'," &
-                   "'" & txtOtherPropAdd.Text.Trim().Replace("'", "''") & "'," &
-                   GetOptionalDateSql(chkDastavage, dtpDasatavgeDate) & "," &
-                   GetOptionalDateSql(chkRMDate, dtpRMDate) & "," &
-                   GetOptionalDateSql(chkHODate, dtpHODate) & "," &
-                   "'" & SessionEmpId & "', GETDATE())"
+               "LeadID, LoginDate, ApplicationNo, LoanNo, CustName, MobileNo, Stage, BANK, " &
+               "LLPSNo, OriginalLoanAmount, LoanAmount, ExpOffer, CPA, BranchSoleID, Code, " &
+               "PropertyNo, PropertyAddress, OtherPropertyAddress, " &
+               "DastavageDate, RMDate, HODate, EntBy, EntDt, IsActive) VALUES (" &
+               selectedLeadMisID & "," &
+               "'" & Format(dtpLeadDate.Value, "yyyy-MM-dd") & "'," &
+               "'" & txtAppNo.Text.Trim().Replace("'", "''") & "'," &
+               "'" & txtLoanNo.Text.Trim().Replace("'", "''") & "'," &
+               "'" & txtCustName.Text.Trim().Replace("'", "''") & "'," &
+               "'" & txtMobileNo.Text.Trim().Replace("'", "''") & "'," &
+               "'" & txtStage.Text.Trim().Replace("'", "''") & "'," &
+               "'" & txtBank.Text.Trim().Replace("'", "''") & "'," &
+               "'" & txtLLPs.Text.Trim().Replace("'", "''") & "'," &
+               "'" & txtLoanAmnt.Text.Trim().Replace("'", "''") & "'," &
+               "'" & txtApprovedAmount.Text.Trim().Replace("'", "''") & "'," &
+               "'" & txtExpOfferToCm.Text.Trim().Replace("'", "''") & "'," &
+               "'" & CboCPA.Text.Trim().Replace("'", "''") & "'," &
+               "'" & txtBranchSole.Text.Trim().Replace("'", "''") & "'," &
+               "'" & CboCode.Text.Trim().Replace("'", "''") & "'," &
+               "'" & txtPropertyNo.Text.Trim().Replace("'", "''") & "'," &
+               "'" & txtPropertyAdd.Text.Trim().Replace("'", "''") & "'," &
+               "'" & txtOtherPropAdd.Text.Trim().Replace("'", "''") & "'," &
+               GetOptionalDateSql(chkDastavage, dtpDasatavgeDate) & "," &
+               GetOptionalDateSql(chkRMDate, dtpRMDate) & "," &
+               GetOptionalDateSql(chkHODate, dtpHODate) & "," &
+               "'" & SessionEmpId & "', GETDATE(), 'Y')"
 
             ExecuteQuery(ssql)
 
             If isHOPart Then
                 MessageBox.Show("HO-PART saved successfully." & vbCrLf &
-                                "Approved Amount: " & txtApprovedAmount.Text, "Save",
-                                MessageBoxButtons.OK, MessageBoxIcon.Information)
+                            "Approved Amount: " & txtApprovedAmount.Text, "Save",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information)
             Else
                 MessageBox.Show("Login record saved successfully.", "Save", MessageBoxButtons.OK, MessageBoxIcon.Information)
             End If
 
+            btnClear.PerformClick()
             btnRefresh.PerformClick()
 
         Catch ex As Exception
@@ -308,43 +318,61 @@
     End Sub
 
     '==============================================================
-    ' UPDATE
+    ' UPDATE  (Fixed)
     '==============================================================
     Private Sub btnUpdate_Click(sender As Object, e As EventArgs) Handles btnUpdate.Click
         Try
-            If selectedLoginMisID = 0 Then
+            ' ========== Always take from currently selected row ==========
+            If dgv.CurrentRow Is Nothing OrElse dgv.CurrentRow.Index < 0 Then
                 MessageBox.Show("Please select a record from the grid first.", "Update", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
+
+            Dim row As DataGridViewRow = dgv.CurrentRow
+
+            If row.Cells("LoginMisID").Value Is Nothing OrElse IsDBNull(row.Cells("LoginMisID").Value) Then
+                MessageBox.Show("This record is not yet saved in Login MIS." & vbCrLf &
+                            "Please use SAVE button to create new record.", "Update", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+
+            selectedLoginMisID = Convert.ToInt32(row.Cells("LoginMisID").Value)
+
+            If row.Cells("LeadMisID").Value IsNot Nothing AndAlso Not IsDBNull(row.Cells("LeadMisID").Value) Then
+                selectedLeadMisID = Convert.ToInt32(row.Cells("LeadMisID").Value)
+            End If
+
             If Not Required() Then Return
 
             ssql = "UPDATE LoginMIS SET " &
-                   "LoginDate='" & Format(dtpLeadDate.Value, "yyyy-MM-dd") & "'," &
-                   "ApplicationNo='" & txtAppNo.Text.Trim().Replace("'", "''") & "'," &
-                   "LoanNo='" & txtLoanNo.Text.Trim().Replace("'", "''") & "'," &
-                   "CustName='" & txtCustName.Text.Trim().Replace("'", "''") & "'," &
-                   "MobileNo='" & txtMobileNo.Text.Trim().Replace("'", "''") & "'," &
-                   "Stage='" & txtStage.Text.Trim().Replace("'", "''") & "'," &
-                   "BANK='" & txtBank.Text.Trim().Replace("'", "''") & "'," &
-                   "LLPSNo='" & txtLLPs.Text.Trim().Replace("'", "''") & "'," &
-                   "OriginalLoanAmount='" & txtLoanAmnt.Text.Trim().Replace("'", "''") & "'," &
-                   "LoanAmount='" & txtApprovedAmount.Text.Trim().Replace("'", "''") & "'," &
-                   "ExpOffer='" & txtExpOfferToCm.Text.Trim().Replace("'", "''") & "'," &
-                   "CPA='" & CboCPA.Text.Trim().Replace("'", "''") & "'," &
-                   "BranchSoleID='" & txtBranchSole.Text.Trim().Replace("'", "''") & "'," &
-                   "Code='" & CboCode.Text.Trim().Replace("'", "''") & "'," &
-                   "PropertyNo='" & txtPropertyNo.Text.Trim().Replace("'", "''") & "'," &
-                   "PropertyAddress='" & txtPropertyAdd.Text.Trim().Replace("'", "''") & "'," &
-                   "OtherPropertyAddress='" & txtOtherPropAdd.Text.Trim().Replace("'", "''") & "'," &
-                   "DastavageDate=" & GetOptionalDateSql(chkDastavage, dtpDasatavgeDate) & "," &
-                   "RMDate=" & GetOptionalDateSql(chkRMDate, dtpRMDate) & "," &
-                   "HODate=" & GetOptionalDateSql(chkHODate, dtpHODate) & "," &
-                   "ModBy='" & SessionEmpId & "', ModDt=GETDATE() " &
-                   "WHERE LoginMisID=" & selectedLoginMisID
+               "LoginDate='" & Format(dtpLeadDate.Value, "yyyy-MM-dd") & "'," &
+               "ApplicationNo='" & txtAppNo.Text.Trim().Replace("'", "''") & "'," &
+               "LoanNo='" & txtLoanNo.Text.Trim().Replace("'", "''") & "'," &
+               "CustName='" & txtCustName.Text.Trim().Replace("'", "''") & "'," &
+               "MobileNo='" & txtMobileNo.Text.Trim().Replace("'", "''") & "'," &
+               "Stage='" & txtStage.Text.Trim().Replace("'", "''") & "'," &
+               "BANK='" & txtBank.Text.Trim().Replace("'", "''") & "'," &
+               "LLPSNo='" & txtLLPs.Text.Trim().Replace("'", "''") & "'," &
+               "OriginalLoanAmount='" & txtLoanAmnt.Text.Trim().Replace("'", "''") & "'," &
+               "LoanAmount='" & txtApprovedAmount.Text.Trim().Replace("'", "''") & "'," &
+               "ExpOffer='" & txtExpOfferToCm.Text.Trim().Replace("'", "''") & "'," &
+               "CPA='" & CboCPA.Text.Trim().Replace("'", "''") & "'," &
+               "BranchSoleID='" & txtBranchSole.Text.Trim().Replace("'", "''") & "'," &
+               "Code='" & CboCode.Text.Trim().Replace("'", "''") & "'," &
+               "PropertyNo='" & txtPropertyNo.Text.Trim().Replace("'", "''") & "'," &
+               "PropertyAddress='" & txtPropertyAdd.Text.Trim().Replace("'", "''") & "'," &
+               "OtherPropertyAddress='" & txtOtherPropAdd.Text.Trim().Replace("'", "''") & "'," &
+               "DastavageDate=" & GetOptionalDateSql(chkDastavage, dtpDasatavgeDate) & "," &
+               "RMDate=" & GetOptionalDateSql(chkRMDate, dtpRMDate) & "," &
+               "HODate=" & GetOptionalDateSql(chkHODate, dtpHODate) & "," &
+               "ModBy='" & SessionEmpId & "', ModDt=GETDATE() " &
+               "WHERE LoginMisID=" & selectedLoginMisID & " AND ISNULL(IsActive,'Y') = 'Y'"
 
             ExecuteQuery(ssql)
 
             MessageBox.Show("Record updated successfully.", "Update", MessageBoxButtons.OK, MessageBoxIcon.Information)
+
+            btnClear.PerformClick()
             btnRefresh.PerformClick()
 
         Catch ex As Exception
@@ -352,29 +380,38 @@
         End Try
     End Sub
 
+    '==============================================================
+    ' SOFT DELETE
+    '==============================================================
     Private Sub btnDelete_Click(sender As Object, e As EventArgs) Handles btnDelete.Click
         Try
+            ' Robust selection
+            If selectedLoginMisID = 0 Then
+                If dgv.CurrentRow IsNot Nothing AndAlso dgv.CurrentRow.Index >= 0 Then
+                    Dim row = dgv.CurrentRow
+                    If row.Cells("LoginMisID").Value IsNot Nothing AndAlso Not IsDBNull(row.Cells("LoginMisID").Value) Then
+                        selectedLoginMisID = Convert.ToInt32(row.Cells("LoginMisID").Value)
+                    End If
+                End If
+            End If
+
             If selectedLoginMisID = 0 Then
                 MessageBox.Show("Please select a record from the grid first.", "Delete", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
             If MessageBox.Show("Are you sure you want to delete this record?", "Confirm Delete",
-                           MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.No Then Return
+                               MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.No Then Return
 
             ' Soft Delete
             ssql = "UPDATE LoginMIS SET IsActive = 'N', ModBy = '" & SessionEmpId & "', ModDt = GETDATE() " &
-               "WHERE LoginMisID = " & selectedLoginMisID
+                   "WHERE LoginMisID = " & selectedLoginMisID
 
             ExecuteQuery(ssql)
 
             MessageBox.Show("Record deleted successfully.", "Delete", MessageBoxButtons.OK, MessageBoxIcon.Information)
 
-            selectedLoginMisID = 0
-            selectedLeadMisID = 0
-            txtGrossTotal.Text = "0.00"
-            txtTotalApproved.Text = "0.00"
-            dgvExpense.DataSource = Nothing
+            btnClear.PerformClick()
             btnRefresh.PerformClick()
 
         Catch ex As Exception
@@ -417,8 +454,8 @@
             txtExpOfr.SelectedIndex = -1
             txtExpOfrValue.Clear()
 
-            btnRefresh.PerformClick()
             LoadExpenses(selectedLeadMisID)
+            btnRefresh.PerformClick()
 
         Catch ex As Exception
             MessageBox.Show(ex.Message)

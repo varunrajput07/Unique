@@ -3,9 +3,13 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
-    <StartupObject>LoanManagment.My.MyApplication</StartupObject>
+    <StartupObject>Unique.My.MyApplication</StartupObject>
     <UseWindowsForms>true</UseWindowsForms>
     <MyType>WindowsForms</MyType>
+    <AssemblyName>Unique</AssemblyName>
+    <RootNamespace>Unique</RootNamespace>
+    <ApplicationIcon>Unique-Finserv-Full-Logo-White-Transparent.ico</ApplicationIcon>
+    <ApplicationManifest>My Project\app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,6 +31,10 @@
       <Isolated>false</Isolated>
       <EmbedInteropTypes>true</EmbedInteropTypes>
     </COMReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Unique-Finserv-Full-Logo-White-Transparent.ico" />
   </ItemGroup>
 
   <ItemGroup>

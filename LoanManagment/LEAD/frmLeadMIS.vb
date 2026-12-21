@@ -102,7 +102,7 @@
             MessageBox.Show("Record Saved Successfully", "Save",
                             MessageBoxButtons.OK, MessageBoxIcon.Information)
             ClearForm()
-            LoadLeadMISGrid()
+            LoadLeadMISGrid(txtSearch.Text)
         Catch ex As Exception
             MessageBox.Show("Save Error:" & Environment.NewLine & ex.Message,
                             "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -111,6 +111,7 @@
 
     Private Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
         Try
+            txtSearch.Clear()
             ClearForm()
             LoadLeadMISGrid()
         Catch ex As Exception
@@ -119,7 +120,39 @@
         End Try
     End Sub
 
-    Private Sub LoadLeadMISGrid()
+    '==============================================================
+    ' SEARCH FUNCTIONALITY
+    '==============================================================
+    Private Sub btnSearch_Click(sender As Object, e As EventArgs) Handles btnSearch.Click
+        Try
+            LoadLeadMISGrid(txtSearch.Text)
+        Catch ex As Exception
+            MessageBox.Show("Search Error:" & Environment.NewLine & ex.Message,
+                            "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+    End Sub
+
+    Private Sub btnClearSearch_Click(sender As Object, e As EventArgs) Handles btnClearSearch.Click
+        Try
+            txtSearch.Clear()
+            LoadLeadMISGrid()
+        Catch ex As Exception
+            MessageBox.Show("Clear Search Error:" & Environment.NewLine & ex.Message,
+                            "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+    End Sub
+
+    Private Sub txtSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles txtSearch.KeyDown
+        If e.KeyCode = Keys.Enter Then
+            e.SuppressKeyPress = True
+            btnSearch.PerformClick()
+        End If
+    End Sub
+
+    '==============================================================
+    ' LOAD GRID (with optional search)
+    '==============================================================
+    Private Sub LoadLeadMISGrid(Optional searchText As String = "")
         Try
             dgv.SuspendLayout()
             dgv.DataSource = Nothing
@@ -152,8 +185,28 @@
                    "ModDt " &
                    "FROM LeadMIS WITH (NOLOCK) " &
                    "WHERE ISNULL(IsDelete,'N')='N' " &
-                   "AND ISNULL(LeadStage,'') <> 'LOGIN' " &
-                   "ORDER BY LeadMisID DESC"
+                   "AND ISNULL(LeadStage,'') <> 'LOGIN' "
+
+            ' ----- SEARCH FILTER -----
+            If Not String.IsNullOrWhiteSpace(searchText) Then
+                Dim s As String = SqlText(searchText.Trim())
+                ssql &= " AND (" &
+                        "CustName LIKE '%" & s & "%' OR " &
+                        "MobileNo LIKE '%" & s & "%' OR " &
+                        "PropertyNo LIKE '%" & s & "%' OR " &
+                        "PropertyAddress LIKE '%" & s & "%' OR " &
+                        "OtherPropertyAddress LIKE '%" & s & "%' OR " &
+                        "REFERENCE LIKE '%" & s & "%' OR " &
+                        "REMARKS LIKE '%" & s & "%' OR " &
+                        "Product LIKE '%" & s & "%' OR " &
+                        "SubProduct LIKE '%" & s & "%' OR " &
+                        "CPA LIKE '%" & s & "%' OR " &
+                        "BANK LIKE '%" & s & "%' OR " &
+                        "LeadStage LIKE '%" & s & "%'" &
+                        ") "
+            End If
+
+            ssql &= " ORDER BY LeadMisID DESC"
 
             Dim dtLead As DataTable = GetData(ssql)
             dgv.DataSource = dtLead
@@ -302,7 +355,7 @@
             MessageBox.Show("Record updated successfully.", "Update",
                             MessageBoxButtons.OK, MessageBoxIcon.Information)
             ClearForm()
-            LoadLeadMISGrid()
+            LoadLeadMISGrid(txtSearch.Text)
         Catch ex As Exception
             MessageBox.Show("Update Error:" & Environment.NewLine & ex.Message,
                             "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -328,7 +381,7 @@
                     ExecuteQuery(ssql)
                     MessageBox.Show("Record Deleted Successfully", "Delete", MessageBoxButtons.OK, MessageBoxIcon.Information)
                     ClearForm()
-                    LoadLeadMISGrid()
+                    LoadLeadMISGrid(txtSearch.Text)
                 End If
                 Return
             End If
@@ -358,12 +411,13 @@
             MessageBox.Show("Record(s) Deleted Successfully", "Delete",
                             MessageBoxButtons.OK, MessageBoxIcon.Information)
             ClearForm()
-            LoadLeadMISGrid()
+            LoadLeadMISGrid(txtSearch.Text)
         Catch ex As Exception
             MessageBox.Show("Delete Error:" & Environment.NewLine & ex.Message,
                             "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
+
     Private Sub dgv_CurrentCellDirtyStateChanged(sender As Object, e As EventArgs) Handles dgv.CurrentCellDirtyStateChanged
         Try
             If dgv.IsCurrentCellDirty AndAlso TypeOf dgv.CurrentCell Is DataGridViewCheckBoxCell Then
@@ -469,4 +523,5 @@
                             "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
+
 End Class
